@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网站收录</title>
+<meta name="description" content="专注优质网站的收录与导航，人工审核，只留好站。">
+<meta name="keywords" content="网站收录,网址导航,网站大全,好站推荐">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<style>
+:root{
+  --primary:#2563eb;
+  --text:#1f2937;
+  --muted:#8a94a6;
+  --line:#eceff4;
+  --bg:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.in{max-width:900px;margin:0 auto;padding:0 16px}
+
+/* 顶栏 */
+.bar{border-bottom:1px solid var(--line);background:#fff}
+.bar .in{display:flex;align-items:center;gap:14px;height:52px}
+.brand{font-size:15px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.searchbox{position:relative;flex:1;max-width:320px;margin-left:auto}
+.searchbox input{
+  width:100%;height:32px;border:1px solid var(--line);border-radius:6px;
+  padding:0 10px;font-size:13px;color:var(--text);background:#fafbfc;outline:none;
+  font-family:inherit;
+}
+.searchbox input:focus{border-color:var(--primary);background:#fff}
+
+/* 站点 */
+.meta{padding:16px 0 8px;font-size:12px;color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 8px;padding:0 0 28px;margin:0;list-style:none}
+.item{display:flex;align-items:center;gap:9px;padding:8px 8px;border-radius:6px;min-width:0}
+.item:hover{background:#f6f8fb}
+.ico{
+  position:relative;flex:0 0 28px;width:28px;height:28px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:#fff;overflow:hidden;transition:background .2s;
+}
+.ico b{font-weight:600;opacity:1;transition:opacity .2s}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;transition:opacity .2s}
+.txt{display:block;min-width:0;flex:1;overflow:hidden}
+.name{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.desc{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+
+.empty{padding:40px 0;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="in">
+    <div class="brand">网站收录</div>
+    <div class="searchbox"><input id="q" type="search" placeholder="搜索网站 / 域名" autocomplete="off"></div>
+  </div>
+</header>
+
+<main class="in">
+  <div class="meta" id="meta"></div>
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden>没有找到匹配的网站</div>
+</main>
+
+<script>
+const SITES = [
+{"name":"百度","url":"https://www.baidu.com","host":"baidu.com","desc":"中文搜索引擎"},
+{"name":"小狐狸钱包","url":"https://metamask.com/zh-CN","host":"metamask.com","cat":1,"desc":""},
+{"name":"添加币种","url":"https://coinmarketcap.com","host":"coinmarketcap.com","cat":1,"desc":""},
+{"name":"添加网络","url":"https://chainlist.org","host":"chainlist.org","cat":1,"desc":""},
+{"name":"订阅地址","url":"https://blue2sea.com/order/querySubscriptionLink/?coupon=BQK26H","host":"blue2sea.com","cat":1,"desc":""},
+{"name":"discord","url":"https://discord.com/","host":"discord.com","cat":1,"desc":""},
+{"name":"智普","url":"https://open.bigmodel.cn/","host":"open.bigmodel.cn","cat":1,"desc":""},
+{"name":"手游破解","url":"https://apkvision.org/?s=Ark+Ultimate+Mobile+Edition","host":"apkvision.org","cat":1,"desc":""},
+{"name":"顶级域名免费一年","url":"https://ola.cv/dashboard","host":"ola.cv","cat":1,"desc":""},
+{"name":"2级域名","url":"https://dashboard.katabump.com/","host":"dashboard.katabump.com","cat":1,"desc":""},
+{"name":"全系统vpn","url":"https://github.com/GeorgeXie2333/usque-app","host":"github.com","cat":2,"desc":""},
+{"name":"傲云丨管理面板能搭建网站","url":"https://uuk.pp.ua/login.php?i=1","host":"uuk.pp.ua","cat":1,"desc":""},
+{"name":"免费视频网站","url":"https://zip0.com/","host":"zip0.com","cat":1,"desc":""},
+{"name":"vpngate住宅ip","url":"https://www.vpngate.net/cn/","host":"vpngate.net","cat":1,"desc":""},
+{"name":"dnshe免费2级域名","url":"https://my.dnshe.com/","host":"my.dnshe.com","cat":1,"desc":""},
+{"name":"cloudflare","url":"https://dash.cloudflare.com/","host":"dash.cloudflare.com","cat":1,"desc":""},
+{"name":"机场","url":"https://nmsl.cool/","host":"nmsl.cool","cat":2,"desc":""},
+{"name":"临时邮箱","url":"https://aos.de5.net/","host":"aos.de5.net","cat":2,"desc":""},
+{"name":"网站检测","url":"https://ping0.cc/","host":"ping0.cc","cat":1,"desc":""},
+{"name":"YouTube","url":"https://www.youtube.com/","host":"youtube.com","cat":3,"desc":""},
+{"name":"菜鸟教程","url":"https://www.runoob.com","host":"runoob.com","cat":4,"desc":"通俗易懂的编程入门教程站点。"},
+{"name":"GitHub","url":"https://github.com","host":"github.com","cat":2,"desc":"全球最大的代码托管平台，开源项目聚集地。"}
+];
+
+const state = { q: '' };
+const $list = document.getElementById('list');
+const $meta = document.getElementById('meta');
+const $empty = document.getElementById('empty');
+const $q = document.getElementById('q');
+
+const PALETTE = ['#2563eb','#7c3aed','#db2777','#ea580c','#059669','#0891b2','#4f46e5','#c026d3'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function color(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))%9973; return PALETTE[h%PALETTE.length]; }
+
+function render(){ 
+  const q = state.q.trim().toLowerCase();
+  const rows = SITES.filter(s =>
+    !q || (s.name + ' ' + s.host + ' ' + s.desc).toLowerCase().includes(q)
+  );
+  $meta.textContent = '共 ' + rows.length + ' 个站点' + (q ? '，关键词「' + state.q.trim() + '」' : '');
+  $empty.hidden = rows.length > 0;
+  $list.innerHTML = rows.map(s => {
+    const c = color(s.name + s.host);
+    const ch = esc(s.name.slice(0,1).toUpperCase());
+    return '<li><a class="item" href="' + esc(s.url) + '" target="_blank" rel="noopener">' +
+      '<span class="ico" style="background:' + c + '"><b>' + ch + '</b>' +
+        '<img src="https://favicon.im/' + encodeURIComponent(s.host) + '?larger=true" alt="" loading="lazy" referrerpolicy="no-referrer" style="opacity:0" ' +
+        'onload="this.style.opacity=1;this.parentNode.style.background=\'#fff\';this.parentNode.querySelector(\'b\').style.opacity=0" onerror="this.remove()">' +
+      '</span>' +
+      '<span class="txt"><span class="name">' + esc(s.name) + '</span>' +
+      '<span class="desc">' + esc(s.desc || s.host) + '</span></span></a></li>';
+  }).join('');
+}
+
+$q.addEventListener('input', () => { state.q = $q.value; render(); });
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && document.activeElement !== $q){ e.preventDefault(); $q.focus(); }
+  if(e.key === 'Escape' && document.activeElement === $q){ $q.value=''; state.q=''; render(); $q.blur(); }
+});
+
+render();
+</script>
+</body>
+</html>
